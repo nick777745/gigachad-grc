@@ -443,6 +443,32 @@ services:
       - no-new-privileges:true
 
   # ===========================================
+  # Frontend - React SPA with Nginx
+  # ===========================================
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: grc-frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=http://localhost:3001
+      - VITE_ENABLE_DEV_AUTH=true
+    depends_on:
+      - controls
+    networks:
+      - grc-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`localhost`)"
+      - "traefik.http.routers.frontend.priority=1"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  # ===========================================
   # Monitoring Stack
   # ===========================================
   prometheus:

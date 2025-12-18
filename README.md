@@ -13,34 +13,80 @@ A comprehensive, modular, containerized Governance, Risk, and Compliance (GRC) p
 
 ---
 
-## 🚀 Try It Now
+## 🚀 Quick Start (Just Docker Required!)
 
-**One Command to Rule Them All:**
+### Prerequisites
+
+You only need **one thing**: [**Docker Desktop**](https://www.docker.com/products/docker-desktop)
+
+| Platform | Install Docker |
+|----------|----------------|
+| **macOS** | [Download for Mac](https://www.docker.com/products/docker-desktop/) (Apple Silicon or Intel) |
+| **Windows** | [Download for Windows](https://www.docker.com/products/docker-desktop/) (requires WSL 2) |
+| **Linux** | `curl -fsSL https://get.docker.com | sh` |
+
+> **No Node.js, npm, or other development tools required!**
+
+### Start in 3 Commands
+
 ```bash
 git clone https://github.com/YOUR_ORG/gigachad-grc.git
 cd gigachad-grc
-./init.sh
+./start.sh
 ```
 
-The interactive script handles everything: environment setup, dependencies, Docker services, and database initialization.
+**Windows Users:**
+```cmd
+start.bat
+```
 
-**Quick Options:**
+That's it! Your browser opens to http://localhost:3000 — click **"Dev Login"** to access.
+
+> **First time?** Initial build takes 3-5 minutes. Subsequent starts are ~30 seconds.
+
+### Available Commands
+
+| Command | Description |
+|---------|-------------|
+| `./start.sh` | Start the platform |
+| `./start.sh stop` | Stop all services |
+| `./start.sh logs` | View live logs |
+| `./start.sh status` | Check service health |
+
+### Need Help Getting Started?
+
+📖 **[Complete Getting Started Guide](GETTING_STARTED.md)** — Step-by-step instructions with screenshots, troubleshooting, and system requirements.
+
+---
+
+### Alternative Setup Options
+
+For developers who prefer more control:
+
 ```bash
-./init.sh demo    # One-click demo (explore the platform)
-./init.sh dev     # Set up for local development
-./init.sh docker  # All services via Docker
-make help         # See all available commands
+./init.sh demo    # Interactive demo setup with sample data
+./init.sh dev     # Local development mode (requires Node.js 20+)
+make help         # See all Makefile commands
 ```
 
-**Or try in your browser** (no installation):
+**Try in your browser** (no installation):
 
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/YOUR_ORG/gigachad-grc)
 
-➡️ See the **[Demo & Sandbox Guide](docs/DEMO.md)** for detailed instructions and demo data.
+➡️ See the **[Demo & Sandbox Guide](docs/DEMO.md)** for detailed walkthrough with sample data.
 
 ---
 
 ## 📚 Documentation
+
+### Getting Started
+
+| Document | Description |
+|----------|-------------|
+| **[Getting Started Guide](GETTING_STARTED.md)** | **Start here!** Complete setup guide for all skill levels |
+| [Quick Start Guide](docs/QUICK_START.md) | Fast-track setup for experienced users |
+| [Demo & Sandbox](docs/DEMO.md) | Try with sample data, one-click demo setup |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and solutions |
 
 ### Core Documentation
 
@@ -51,10 +97,7 @@ make help         # See all available commands
 | [Configuration Reference](docs/CONFIGURATION.md) | Environment variables, service configuration, Traefik, database |
 | [Development Guide](docs/DEVELOPMENT.md) | Local setup, project structure, coding standards, testing |
 | [Deployment Guide](docs/DEPLOYMENT.md) | Production deployment, CI/CD, monitoring, backups |
-| [Quick Start Guide](docs/QUICK_START.md) | Get up and running quickly with GigaChad GRC |
-| [Demo & Sandbox](docs/DEMO.md) | Try GigaChad GRC with sample data, one-click demo setup |
 | [Upgrade Guide](docs/UPGRADE.md) | Upgrading between versions, migration steps |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and solutions |
 
 ### Security & Compliance
 

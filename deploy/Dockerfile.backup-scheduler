@@ -1,8 +1,7 @@
 # GigaChad GRC Backup Scheduler
 # Runs automated backups on a configurable schedule
-# Using Docker Hardened Image
 
-FROM dhi.io/alpine:3.21
+FROM alpine:3.21
 
 # Install required packages
 RUN apk add --no-cache \

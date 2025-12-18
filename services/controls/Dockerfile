@@ -1,5 +1,11 @@
-# Build stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21-dev AS builder
+# =============================================================================
+# GigaChad GRC - Controls Service
+# =============================================================================
+# Multi-stage build with automatic database migration on startup.
+# =============================================================================
+
+# Build stage
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -11,7 +17,7 @@ WORKDIR /app/controls
 COPY services/controls/package*.json ./
 
 # Install without running postinstall
-RUN npm install --ignore-scripts
+RUN npm install --ignore-scripts --legacy-peer-deps
 
 # Copy shared source and build it
 WORKDIR /app/shared
@@ -45,13 +51,11 @@ RUN ls -la node_modules/.prisma/client/ 2>/dev/null | head -5 || echo "Checking 
 # Build the service
 RUN npm run build
 
-# Production stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21 AS production
+# Production stage
+FROM node:20-alpine AS production
 
-# Install OpenSSL for Prisma (DHI images include apk in -dev variants only)
-# For production, we use the minimal image and copy OpenSSL from builder if needed
-USER root
-RUN apk add --no-cache openssl || true
+# Install OpenSSL for Prisma
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
@@ -65,9 +69,18 @@ COPY --from=builder /app/shared/dist ./node_modules/@gigachad-grc/shared/dist
 COPY --from=builder /app/shared/package.json ./node_modules/@gigachad-grc/shared/
 COPY --from=builder /app/shared/node_modules ./node_modules/@gigachad-grc/shared/node_modules
 
+# Copy Prisma schema for migrations
+COPY --from=builder /app/shared/prisma ./shared/prisma
+
+# Copy entrypoint script
+COPY services/controls/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
 # Create non-root user
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nestjs -u 1001
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nestjs -u 1001 && \
+    chown -R nestjs:nodejs /app
+
 USER nestjs
 
 EXPOSE 3001
@@ -75,4 +88,6 @@ EXPOSE 3001
 ENV NODE_ENV=production
 ENV PORT=3001
 
+# Use entrypoint for auto-migration
+ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["node", "dist/main"]
