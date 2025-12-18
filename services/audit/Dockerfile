@@ -1,5 +1,5 @@
 # Build stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21-dev AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ WORKDIR /app/audit
 COPY services/audit/package*.json ./
 
 # Install without running postinstall
-RUN npm install --ignore-scripts
+RUN npm install --ignore-scripts --legacy-peer-deps
 
 # Copy shared source and build it
 WORKDIR /app/shared
@@ -40,7 +40,7 @@ RUN npx prisma generate --schema=../shared/prisma/schema.prisma
 RUN npm run build
 
 # Production stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21 AS production
+FROM node:20-alpine AS production
 
 # Install OpenSSL for Prisma
 USER root

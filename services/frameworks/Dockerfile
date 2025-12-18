@@ -1,5 +1,5 @@
-# Build stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21-dev AS builder
+# Build stage
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ WORKDIR /app/frameworks
 COPY services/frameworks/package*.json ./
 
 # Install without running postinstall
-RUN npm install --ignore-scripts
+RUN npm install --ignore-scripts --legacy-peer-deps
 
 # Copy shared source and build it
 WORKDIR /app/shared
@@ -39,12 +39,11 @@ RUN npx prisma generate --schema=../shared/prisma/schema.prisma
 # Build the service
 RUN npm run build
 
-# Production stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21 AS production
+# Production stage
+FROM node:20-alpine AS production
 
 # Install OpenSSL for Prisma
-USER root
-RUN apk add --no-cache openssl || true
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
@@ -58,8 +57,8 @@ COPY --from=builder /app/shared/dist ./node_modules/@gigachad-grc/shared/dist
 COPY --from=builder /app/shared/package.json ./node_modules/@gigachad-grc/shared/
 COPY --from=builder /app/shared/node_modules ./node_modules/@gigachad-grc/shared/node_modules
 
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nestjs -u 1001
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nestjs -u 1001
 USER nestjs
 
 EXPOSE 3002
