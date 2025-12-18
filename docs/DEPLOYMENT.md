@@ -150,7 +150,7 @@ volumes:
   traefik_certs:
   postgres_data:
   redis_data:
-  minio_data:
+  rustfs_data:
 
 networks:
   grc-network:
@@ -179,8 +179,9 @@ labels:
 # Database backup
 docker-compose exec -T postgres pg_dump -U ${POSTGRES_USER} ${POSTGRES_DB} > backup.sql
 
-# MinIO backup (sync to external S3)
-docker-compose exec minio mc mirror /data s3/backup-bucket
+# RustFS backup (sync to external S3)
+# Use standard S3 tools or docker cp
+docker cp grc-rustfs:/data ./rustfs-backup/
 
 # Full volume backup
 docker run --rm -v gigachad-grc_postgres_data:/data -v $(pwd):/backup alpine tar cvf /backup/postgres-backup.tar /data
@@ -233,8 +234,8 @@ keycloak:
   realm: gigachad-grc
   clientId: grc-frontend
 
-minio:
-  endpoint: minio.default.svc.cluster.local
+rustfs:
+  endpoint: rustfs.default.svc.cluster.local
   port: 9000
   bucket: grc-evidence
 
@@ -321,7 +322,7 @@ CMD ["node", "dist/main"]
 DATABASE_URL=postgresql://user:pass@host:5432/db
 REDIS_URL=redis://host:6379
 KEYCLOAK_URL=https://auth.yourdomain.com
-STORAGE_TYPE=minio
+STORAGE_TYPE=s3
 MINIO_ENDPOINT=storage.yourdomain.com
 ```
 
@@ -395,13 +396,16 @@ docker-compose exec postgres psql -U grc -d gigachad_grc
 # Ensure redirect URIs match your frontend URL
 ```
 
-**MinIO access denied:**
+**RustFS/S3 access denied:**
 ```bash
-# Verify bucket exists
-docker-compose exec minio mc ls minio/grc-evidence
+# Verify RustFS is running
+docker-compose ps rustfs
 
-# Create bucket if needed
-docker-compose exec minio mc mb minio/grc-evidence
+# Access the RustFS console to manage buckets
+# http://localhost:9001 (rustfsadmin/rustfsadmin)
+
+# Or use AWS CLI with S3 endpoint
+aws --endpoint-url http://localhost:9000 s3 ls
 ```
 
 ### Logs

@@ -28,7 +28,7 @@ echo "🗑️  Step 3/5: Removing cache data..."
 docker volume rm gigachad-grc_redis_data 2>/dev/null && echo "   ✓ Redis data removed" || echo "   ℹ️  No Redis data to remove"
 
 echo "🗑️  Step 4/5: Removing object storage..."
-docker volume rm gigachad-grc_minio_data 2>/dev/null && echo "   ✓ MinIO data removed" || echo "   ℹ️  No MinIO data to remove"
+docker volume rm gigachad-grc_rustfs_data 2>/dev/null && echo "   ✓ RustFS data removed" || echo "   ℹ️  No RustFS data to remove"
 
 echo "🗑️  Step 5/5: Removing local files..."
 rm -rf ./storage 2>/dev/null && echo "   ✓ Local storage removed" || echo "   ℹ️  No local storage to remove"

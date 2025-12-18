@@ -158,7 +158,7 @@ else
 fi
 
 # Check for default passwords
-DEFAULT_PASSWORDS=("password" "grc_secret" "redis_secret" "minioadmin" "admin" "")
+DEFAULT_PASSWORDS=("password" "grc_secret" "redis_secret" "minioadmin" "rustfsadmin" "admin" "")
 
 check_default_password() {
     local var_name=$1

@@ -65,7 +65,7 @@ services:
   # Database - PostgreSQL (Official Docker Image)
   # ===========================================
   postgres:
-    image: dhi.io/postgres:16-alpine3.21
+    image: postgres:16-alpine
     container_name: grc-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -119,7 +119,7 @@ services:
   # Cache & Message Queue - Redis (Official Docker Image)
   # ===========================================
   redis:
-    image: dhi.io/redis:7-alpine3.21
+    image: redis:7-alpine
     container_name: grc-redis
     command: >
       redis-server
@@ -252,39 +252,40 @@ services:
           memory: 512M
 
   # ===========================================
-  # Object Storage - MinIO (Official MinIO Image)
+  # Object Storage - RustFS (S3-Compatible, Apache 2.0)
+  # High-performance Rust-based object storage
+  # https://github.com/rustfs/rustfs
   # ===========================================
-  minio:
-    image: minio/minio:latest
-    container_name: grc-minio
-    command: server /data --console-address ":9001"
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: grc-rustfs
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_BROWSER: ${MINIO_BROWSER:-on}
-      MINIO_PROMETHEUS_AUTH_TYPE: public
-      MINIO_UPDATE: "off"
-      MINIO_DOMAIN: ${MINIO_DOMAIN:-storage.${APP_DOMAIN}}
+      RUSTFS_ROOT_USER: ${MINIO_ROOT_USER}
+      RUSTFS_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      RUSTFS_BROWSER: ${MINIO_BROWSER:-on}
+      RUSTFS_PROMETHEUS_AUTH_TYPE: public
+      RUSTFS_DOMAIN: ${MINIO_DOMAIN:-storage.${APP_DOMAIN}}
     volumes:
-      - minio_data:/data
+      - rustfs_data:/data
+      - rustfs_logs:/logs
     networks:
       - grc-network
       - grc-dmz
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=grc-dmz"
-      # API
-      - "traefik.http.routers.minio-api.rule=Host(`storage.${APP_DOMAIN}`)"
-      - "traefik.http.routers.minio-api.entrypoints=websecure"
-      - "traefik.http.routers.minio-api.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.minio-api.service=minio-api"
-      - "traefik.http.services.minio-api.loadbalancer.server.port=9000"
+      # S3 API
+      - "traefik.http.routers.rustfs-api.rule=Host(`storage.${APP_DOMAIN}`)"
+      - "traefik.http.routers.rustfs-api.entrypoints=websecure"
+      - "traefik.http.routers.rustfs-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.rustfs-api.service=rustfs-api"
+      - "traefik.http.services.rustfs-api.loadbalancer.server.port=9000"
       # Console
-      - "traefik.http.routers.minio-console.rule=Host(`console.storage.${APP_DOMAIN}`)"
-      - "traefik.http.routers.minio-console.entrypoints=websecure"
-      - "traefik.http.routers.minio-console.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.minio-console.service=minio-console"
-      - "traefik.http.services.minio-console.loadbalancer.server.port=9001"
+      - "traefik.http.routers.rustfs-console.rule=Host(`console.storage.${APP_DOMAIN}`)"
+      - "traefik.http.routers.rustfs-console.entrypoints=websecure"
+      - "traefik.http.routers.rustfs-console.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.rustfs-console.service=rustfs-console"
+      - "traefik.http.services.rustfs-console.loadbalancer.server.port=9001"
     restart: always
     security_opt:
       - no-new-privileges:true
@@ -296,7 +297,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9001/rustfs/console/index.html || exit 1"]
       interval: 30s
       timeout: 20s
       retries: 3
@@ -326,7 +327,12 @@ services:
       PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -345,7 +351,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -404,7 +410,12 @@ services:
       PORT: 3002
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -423,7 +434,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -482,7 +493,12 @@ services:
       PORT: 3004
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -501,7 +517,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -559,7 +575,12 @@ services:
       PORT: 3005
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -578,7 +599,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -638,7 +659,12 @@ services:
       PORT: 3006
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -657,7 +683,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -717,7 +743,12 @@ services:
       PORT: 3007
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -736,7 +767,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -851,7 +882,9 @@ volumes:
     driver: local
   redis_data:
     driver: local
-  minio_data:
+  rustfs_data:
+    driver: local
+  rustfs_logs:
     driver: local
   keycloak_data:
     driver: local

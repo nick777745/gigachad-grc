@@ -391,7 +391,7 @@ RATE_LIMIT_WINDOW_MS=60000
 
 2. Verify storage is configured:
 ```bash
-echo $STORAGE_PROVIDER  # local, s3, or minio
+echo $STORAGE_PROVIDER  # local or s3 (RustFS is S3-compatible)
 ```
 
 3. Check storage permissions:

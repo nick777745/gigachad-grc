@@ -12,7 +12,7 @@ The System Health Banner displays critical warnings at the top of the admin dash
 
 ### Security Issues
 - **Development Authentication in Production**: Critical alert if using DevAuthGuard in production
-- **Default Passwords**: Warning if PostgreSQL, Redis, or MinIO are using default passwords
+- **Default Passwords**: Warning if PostgreSQL, Redis, or RustFS are using default passwords
 - **Missing Encryption Key**: Alert if ENCRYPTION_KEY is not set or too short
 - **Missing JWT Secret**: Warning if JWT_SECRET is not properly configured
 
@@ -25,7 +25,7 @@ The System Health Banner displays critical warnings at the top of the admin dash
 - **Connection Pool Status**: Health monitoring of database connections
 
 ### Storage Security
-- **Object Storage SSL**: Warning if MinIO/S3 connections aren't encrypted
+- **Object Storage SSL**: Warning if RustFS/S3 connections aren't encrypted
 
 ## Production Readiness Score
 
@@ -182,7 +182,7 @@ Ensure:
 - `KEYCLOAK_REALM` and `KEYCLOAK_CLIENT_ID` are set
 
 ### "Remote backup is not configured"
-Configure S3/MinIO for offsite backups:
+Configure S3/RustFS for offsite backups:
 ```bash
 DR_REMOTE_BACKUP_ENABLED=true
 DR_REMOTE_BACKUP_S3_BUCKET=my-backup-bucket

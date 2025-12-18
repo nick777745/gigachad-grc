@@ -98,7 +98,7 @@ cd gigachad-grc
 
 1. ✅ Verifies Docker is running
 2. ✅ Creates `.env` file from template if missing
-3. ✅ Starts infrastructure (PostgreSQL, Redis, MinIO)
+3. ✅ Starts infrastructure (PostgreSQL, Redis, RustFS)
 4. ✅ Waits for database to be ready
 5. ✅ Starts all backend API services
 6. ✅ Installs frontend dependencies (if needed)
@@ -246,7 +246,7 @@ cd frontend && npm install && cd ..
 
 ```bash
 # Start database, cache, and storage
-docker compose up -d postgres redis minio
+docker compose up -d postgres redis rustfs
 
 # Wait for services to be healthy
 docker compose ps

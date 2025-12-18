@@ -65,7 +65,7 @@ Use this checklist to ensure a successful production deployment of GigaChad GRC.
 - [ ] **PostgreSQL password** set (32+ characters)
 - [ ] **Redis password** set (32+ characters)
 - [ ] **Keycloak admin password** set (32+ characters)
-- [ ] **MinIO credentials** set (20+ characters)
+- [ ] **RustFS credentials** set (20+ characters)
 - [ ] **JWT_SECRET** generated (64 characters)
 - [ ] **SESSION_SECRET** generated (64 characters)
 - [ ] **ENCRYPTION_KEY** generated (32 characters hex)
@@ -107,7 +107,7 @@ Use this checklist to ensure a successful production deployment of GigaChad GRC.
 - [ ] **Test user created**
 - [ ] **Authentication flow tested**
 
-#### MinIO
+#### RustFS
 
 - [ ] **Console accessible** at `https://console.storage.your-domain.com`
 - [ ] **Admin login working**

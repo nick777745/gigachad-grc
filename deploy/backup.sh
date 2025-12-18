@@ -6,7 +6,7 @@
 #
 # This script performs a complete backup of the GigaChad GRC system including:
 # - PostgreSQL database
-# - MinIO/S3 object storage
+# - RustFS/S3 object storage (https://github.com/rustfs/rustfs)
 # - Configuration files
 # - Docker volumes
 #
@@ -173,27 +173,33 @@ backup_database() {
     log_success "Database backup completed (Size: $db_size)"
 }
 
-# Backup MinIO data
-backup_minio() {
-    log_info "Starting MinIO/S3 backup..."
+# Backup RustFS/S3 object storage data
+backup_object_storage() {
+    log_info "Starting RustFS/S3 object storage backup..."
 
-    local minio_backup_dir="${BACKUP_DIR}/minio"
-    mkdir -p "$minio_backup_dir"
+    local storage_backup_dir="${BACKUP_DIR}/rustfs"
+    mkdir -p "$storage_backup_dir"
 
-    # Use docker cp to copy MinIO data
-    log_info "Copying MinIO data..."
-    docker cp grc-minio:/data "$minio_backup_dir/" \
-        || log_warning "Failed to backup MinIO data (service may not be running)"
+    # Use docker cp to copy RustFS data
+    # Try new container name first, fall back to legacy minio name
+    log_info "Copying object storage data..."
+    if docker cp grc-rustfs:/data "$storage_backup_dir/" 2>/dev/null; then
+        log_info "Copied data from grc-rustfs container"
+    elif docker cp grc-minio:/data "$storage_backup_dir/" 2>/dev/null; then
+        log_info "Copied data from legacy grc-minio container"
+    else
+        log_warning "Failed to backup object storage data (service may not be running)"
+    fi
 
-    # Compress MinIO backup
-    log_info "Compressing MinIO data..."
-    tar -czf "${BACKUP_DIR}/minio_backup.tar.gz" -C "$minio_backup_dir" data \
-        || log_warning "Failed to compress MinIO backup"
+    # Compress backup (keep legacy name for compatibility)
+    log_info "Compressing object storage data..."
+    tar -czf "${BACKUP_DIR}/minio_backup.tar.gz" -C "$storage_backup_dir" data \
+        || log_warning "Failed to compress object storage backup"
 
     # Remove uncompressed directory
-    rm -rf "$minio_backup_dir"
+    rm -rf "$storage_backup_dir"
 
-    log_success "MinIO backup completed"
+    log_success "Object storage backup completed"
 }
 
 # Backup Redis data (optional)
@@ -251,9 +257,11 @@ backup_volumes() {
     mkdir -p "$volumes_backup_dir"
 
     # List of volumes to backup
+    # Note: rustfs_data is the new volume name, minio_data is legacy
     local volumes=(
         "gigachad-grc_postgres_data"
         "gigachad-grc_redis_data"
+        "gigachad-grc_rustfs_data"
         "gigachad-grc_minio_data"
         "gigachad-grc_keycloak_data"
         "gigachad-grc_traefik_letsencrypt"
@@ -454,7 +462,7 @@ main() {
     create_backup_directory
     load_environment
     backup_database
-    backup_minio
+    backup_object_storage
     backup_redis
     backup_configurations
     backup_volumes

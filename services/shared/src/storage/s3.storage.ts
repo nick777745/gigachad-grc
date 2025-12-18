@@ -16,6 +16,21 @@ import {
   StorageConfig,
 } from './storage.interface';
 
+/**
+ * S3-Compatible Storage Provider
+ * 
+ * Supports:
+ * - Amazon S3
+ * - RustFS (https://github.com/rustfs/rustfs) - High-performance, Apache 2.0 licensed
+ * - MinIO (legacy)
+ * - Any S3-compatible object storage
+ * 
+ * RustFS is the recommended self-hosted option due to:
+ * - 2.3x faster performance for small object payloads
+ * - Apache 2.0 license (no AGPL restrictions)
+ * - 100% S3 API compatibility
+ * - Memory safety via Rust
+ */
 export class S3StorageProvider implements StorageProvider {
   private client: S3Client;
   private bucket: string;
@@ -27,12 +42,12 @@ export class S3StorageProvider implements StorageProvider {
       region: config.region || 'us-east-1',
     };
 
-    // MinIO or custom S3-compatible endpoint
+    // RustFS, MinIO, or custom S3-compatible endpoint
     if (config.endpoint) {
       clientConfig.endpoint = config.useSSL
         ? `https://${config.endpoint}:${config.port || 443}`
         : `http://${config.endpoint}:${config.port || 9000}`;
-      clientConfig.forcePathStyle = true; // Required for MinIO
+      clientConfig.forcePathStyle = true; // Required for RustFS/MinIO and S3-compatible storage
     }
 
     // Credentials

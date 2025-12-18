@@ -127,7 +127,7 @@ Hardcoded system user instead of auth context:
 - ✅ Traefik API gateway with routing
 - ✅ PostgreSQL database with schemas
 - ✅ Redis caching
-- ✅ MinIO object storage
+- ✅ RustFS object storage (S3-compatible)
 - ✅ Keycloak authentication
 - ✅ Okta OIDC integration ready
 - ✅ Monitoring stack (Prometheus, Grafana, Loki)

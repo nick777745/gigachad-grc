@@ -76,7 +76,7 @@ S3_BUCKET=grc-files
 S3_REGION=us-east-1
 S3_ACCESS_KEY=AKIA...
 S3_SECRET_KEY=secret
-S3_ENDPOINT=  # Leave empty for AWS, set for MinIO
+S3_ENDPOINT=  # Leave empty for AWS, set for RustFS or other S3-compatible
 ```
 
 ### Email
