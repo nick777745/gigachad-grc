@@ -45,7 +45,7 @@ fi
 
 # Check docker-compose for default credentials
 echo "3. Checking docker-compose.yml for default credentials..."
-defaults=$(grep -E "grc_secret|redis_secret|admin|minioadmin" docker-compose.yml)
+defaults=$(grep -E "grc_secret|redis_secret|admin|minioadmin|rustfsadmin" docker-compose.yml)
 if [ -n "$defaults" ]; then
     echo -e "${YELLOW}⚠️  Default credentials found in docker-compose.yml:${NC}"
     echo "   These are OK as fallbacks, but should be overridden via .env"
@@ -108,7 +108,7 @@ echo -e "${YELLOW}⚠️  Default Development Credentials:${NC}"
 echo "  PostgreSQL: grc / grc_secret"
 echo "  Redis: redis_secret"
 echo "  Keycloak: admin / admin"
-echo "  MinIO: minioadmin / minioadminpassword"
+echo "  RustFS: rustfsadmin / rustfsadminpassword"
 echo ""
 echo "These MUST be changed for production deployment!"
 echo ""

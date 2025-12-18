@@ -208,7 +208,7 @@ This document summarizes the security audit findings for GigaChad GRC prior to p
 4. **File Security**
    - File type validation (MIME type + extension)
    - File size limits enforced
-   - Files stored in MinIO with unique keys
+   - Files stored in RustFS/S3 with unique keys
    - No direct filesystem access
 
 5. **Database Security**

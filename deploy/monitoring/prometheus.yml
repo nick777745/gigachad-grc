@@ -107,11 +107,12 @@ scrape_configs:
     static_configs:
       - targets: ['keycloak:8080']
 
-  # MinIO
-  - job_name: 'minio'
-    metrics_path: /minio/v2/metrics/cluster
+  # RustFS Object Storage (S3-Compatible)
+  # https://github.com/rustfs/rustfs
+  - job_name: 'rustfs'
+    metrics_path: /metrics
     static_configs:
-      - targets: ['minio:9000']
+      - targets: ['rustfs:9000']
 
   # Traefik
   - job_name: 'traefik'

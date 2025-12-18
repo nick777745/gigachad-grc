@@ -115,13 +115,13 @@ export class SystemHealthService {
     // Check for default passwords
     const postgresPassword = process.env.POSTGRES_PASSWORD || '';
     const redisPassword = process.env.REDIS_PASSWORD || '';
-    const minioPassword = process.env.MINIO_ROOT_PASSWORD || '';
+    const storagePassword = process.env.MINIO_ROOT_PASSWORD || '';
 
-    const defaultPasswords = ['password', 'grc_secret', 'redis_secret', 'minioadmin', 'admin', ''];
+    const defaultPasswords = ['password', 'grc_secret', 'redis_secret', 'minioadmin', 'rustfsadmin', 'admin', ''];
     const hasDefaultPassword =
       defaultPasswords.includes(postgresPassword) ||
       defaultPasswords.includes(redisPassword) ||
-      defaultPasswords.includes(minioPassword);
+      defaultPasswords.includes(storagePassword);
 
     checks.push({
       id: 'security-default-passwords',
@@ -343,32 +343,34 @@ export class SystemHealthService {
 
   /**
    * Storage-related checks
+   * Supports RustFS (https://github.com/rustfs/rustfs) and other S3-compatible storage
    */
   private async runStorageChecks(): Promise<HealthCheckResult[]> {
     const checks: HealthCheckResult[] = [];
 
-    // Check MinIO configuration
-    const minioEndpoint = process.env.MINIO_ENDPOINT;
-    const minioAccessKey = process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER;
+    // Check S3-compatible storage configuration (RustFS, MinIO, or AWS S3)
+    // Prefers S3_* env vars, falls back to MINIO_* for backwards compatibility
+    const storageEndpoint = process.env.S3_ENDPOINT || process.env.MINIO_ENDPOINT;
+    const storageAccessKey = process.env.S3_ACCESS_KEY || process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER;
 
     checks.push({
-      id: 'storage-minio-config',
+      id: 'storage-s3-config',
       name: 'Object Storage Configuration',
       category: CheckCategory.STORAGE,
       status:
-        minioEndpoint && minioAccessKey ? HealthStatus.HEALTHY : HealthStatus.WARNING,
+        storageEndpoint && storageAccessKey ? HealthStatus.HEALTHY : HealthStatus.WARNING,
       message:
-        minioEndpoint && minioAccessKey
-          ? `Object storage configured at ${minioEndpoint}`
+        storageEndpoint && storageAccessKey
+          ? `Object storage configured at ${storageEndpoint}`
           : 'Object storage not fully configured',
       recommendation:
-        !minioEndpoint || !minioAccessKey
-          ? 'Configure MinIO or S3 for evidence file storage'
+        !storageEndpoint || !storageAccessKey
+          ? 'Configure RustFS or S3-compatible storage for evidence file storage'
           : undefined,
     });
 
     // Check storage SSL
-    const minioUseSsl = process.env.MINIO_USE_SSL === 'true';
+    const storageUseSsl = process.env.S3_USE_SSL === 'true' || process.env.MINIO_USE_SSL === 'true';
     const nodeEnv = process.env.NODE_ENV || 'development';
 
     checks.push({
@@ -376,16 +378,16 @@ export class SystemHealthService {
       name: 'Object Storage SSL',
       category: CheckCategory.STORAGE,
       status:
-        nodeEnv === 'production' && !minioUseSsl
+        nodeEnv === 'production' && !storageUseSsl
           ? HealthStatus.WARNING
-          : minioUseSsl
+          : storageUseSsl
             ? HealthStatus.HEALTHY
             : HealthStatus.WARNING,
-      message: minioUseSsl
+      message: storageUseSsl
         ? 'Object storage connections are encrypted'
         : 'Object storage connections are not using SSL',
       recommendation:
-        !minioUseSsl && nodeEnv === 'production'
+        !storageUseSsl && nodeEnv === 'production'
           ? 'Enable SSL for object storage connections'
           : undefined,
     });

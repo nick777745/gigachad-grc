@@ -25,7 +25,7 @@ Before running QA tests:
    - Frontend: http://localhost (via Traefik) or http://localhost:5173 (Vite dev)
    - Controls API: http://localhost:3001/api/docs
    - Keycloak Admin: http://localhost:8080 (admin/admin)
-   - MinIO Console: http://localhost:9001 (minioadmin/[see .env])
+   - RustFS Console: http://localhost:9001 (rustfsadmin/[see .env])
    - Traefik Dashboard: http://localhost:8090
 
 ---

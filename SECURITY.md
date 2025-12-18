@@ -17,9 +17,9 @@ The following default credentials are included for development purposes **ONLY**
    - Username: `admin`
    - Password: `admin` ← CHANGE THIS
 
-4. **MinIO Object Storage**
-   - Access Key: `minioadmin`
-   - Secret Key: `minioadminpassword` ← CHANGE THIS
+4. **RustFS Object Storage** (S3-compatible)
+   - Access Key: `rustfsadmin`
+   - Secret Key: `rustfsadminpassword` ← CHANGE THIS
 
 ### Production Deployment Checklist
 
@@ -31,7 +31,7 @@ Before deploying to production:
 - [ ] Use proper secrets management (e.g., HashiCorp Vault, AWS Secrets Manager)
 - [ ] Review and harden Docker images
 - [ ] Enable multi-factor authentication in Keycloak
-- [ ] Configure proper backup strategies for PostgreSQL and MinIO
+- [ ] Configure proper backup strategies for PostgreSQL and RustFS
 - [ ] Set up monitoring and alerting
 - [ ] Review and configure CORS policies
 - [ ] Enable audit logging for all services
@@ -50,7 +50,7 @@ bash scripts/data-scrub.sh
 docker-compose down
 docker volume rm gigachad-grc_postgres_data
 docker volume rm gigachad-grc_redis_data
-docker volume rm gigachad-grc_minio_data
+docker volume rm gigachad-grc_rustfs_data
 
 # Start fresh
 docker-compose up -d
@@ -173,7 +173,7 @@ All services communicate over internal Docker network. External access only thro
 - Audit logs contain user activities (GDPR/privacy compliance)
 
 ### Evidence Storage
-- Files encrypted at rest (MinIO encryption)
+- Files encrypted at rest (RustFS/S3 encryption)
 - Access control per document
 - Audit trail for all file access
 - Retention policies enforced

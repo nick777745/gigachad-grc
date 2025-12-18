@@ -138,7 +138,7 @@ S3_REGION=us-east-1
 S3_ACCESS_KEY=YOUR_S3_ACCESS_KEY
 S3_SECRET_KEY=YOUR_S3_SECRET_KEY
 S3_ENDPOINT=https://s3.amazonaws.com
-# For MinIO: S3_ENDPOINT=https://minio.yourcompany.com
+# For RustFS: S3_ENDPOINT=https://rustfs.yourcompany.com
 
 # ===========================================
 # Error Tracking (Sentry)

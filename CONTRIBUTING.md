@@ -65,8 +65,8 @@ git remote add upstream https://github.com/ORIGINAL_ORG/gigachad-grc.git
 ### 1. Start Infrastructure Services
 
 ```bash
-# Start PostgreSQL, Redis, Keycloak, and MinIO
-docker-compose up -d postgres redis keycloak minio
+# Start PostgreSQL, Redis, Keycloak, and RustFS
+docker-compose up -d postgres redis keycloak rustfs
 ```
 
 Wait for services to be healthy:
@@ -148,7 +148,7 @@ npm run dev
 - **Controls API**: http://localhost:3001/api/docs (Swagger)
 - **Frameworks API**: http://localhost:3002/api/docs (Swagger)
 - **Keycloak Admin**: http://localhost:8080 (admin/admin)
-- **MinIO Console**: http://localhost:9001 (minioadmin/minioadminpassword)
+- **RustFS Console**: http://localhost:9001 (rustfsadmin/rustfsadminpassword)
 
 ### Development with Docker (Alternative)
 

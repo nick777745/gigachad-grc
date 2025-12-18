@@ -38,7 +38,7 @@ NC='\033[0m'
 
 # Services to manage
 SERVICES=(shared controls frameworks policies tprm trust audit)
-INFRASTRUCTURE=(postgres redis keycloak minio)
+INFRASTRUCTURE=(postgres redis keycloak rustfs)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Helper Functions
@@ -206,8 +206,9 @@ DATABASE_URL=postgresql://grc:${POSTGRES_PASSWORD}@localhost:5433/gigachad_grc
 REDIS_PASSWORD=${REDIS_PASSWORD}
 REDIS_URL=redis://:${REDIS_PASSWORD}@localhost:6380
 
-# MinIO (Object Storage)
-MINIO_ROOT_USER=minioadmin
+# RustFS (S3-Compatible Object Storage)
+# https://github.com/rustfs/rustfs
+MINIO_ROOT_USER=rustfsadmin
 MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
 MINIO_ENDPOINT=localhost
 MINIO_PORT=9000
@@ -248,8 +249,8 @@ start_infrastructure() {
     
     cd "$PROJECT_ROOT"
     
-    log_substep "Starting PostgreSQL, Redis, Keycloak, MinIO..."
-    docker compose up -d postgres redis keycloak minio 2>/dev/null || docker-compose up -d postgres redis keycloak minio
+    log_substep "Starting PostgreSQL, Redis, Keycloak, RustFS..."
+    docker compose up -d postgres redis keycloak rustfs 2>/dev/null || docker-compose up -d postgres redis keycloak rustfs
     
     # Wait for database
     log_substep "Waiting for PostgreSQL to be ready..."
@@ -280,12 +281,12 @@ start_infrastructure() {
         sleep 1
     done
     
-    # Wait for MinIO
-    log_substep "Waiting for MinIO to be ready..."
+    # Wait for RustFS
+    log_substep "Waiting for RustFS to be ready..."
     attempts=0
     while [ $attempts -lt 15 ]; do
-        if curl -sf http://localhost:9000/minio/health/live > /dev/null 2>&1; then
-            log_success "MinIO is ready"
+        if curl -sf http://localhost:9000/health/live > /dev/null 2>&1 || curl -sf http://localhost:9001 > /dev/null 2>&1; then
+            log_success "RustFS is ready"
             break
         fi
         attempts=$((attempts + 1))
@@ -463,7 +464,7 @@ print_success_demo() {
     echo -e "   ${CYAN}Frontend${NC}        http://localhost:3000 (or :5173)"
     echo -e "   ${CYAN}API Docs${NC}        http://localhost:3001/api/docs"
     echo -e "   ${CYAN}Keycloak${NC}        http://localhost:8080 (admin/admin)"
-    echo -e "   ${CYAN}MinIO Console${NC}   http://localhost:9001 (minioadmin/...)"
+    echo -e "   ${CYAN}RustFS Console${NC}  http://localhost:9001 (rustfsadmin/...)"
     echo -e "   ${CYAN}Grafana${NC}         http://localhost:3003 (admin/admin)"
     echo ""
     echo -e "${BOLD}Quick Login:${NC}"
@@ -486,7 +487,7 @@ print_success_dev() {
     echo -e "${GREEN}╚═══════════════════════════════════════════════════════════════════╝${NC}"
     echo ""
     echo -e "${BOLD}Infrastructure Running:${NC}"
-    echo "   PostgreSQL:5433, Redis:6380, Keycloak:8080, MinIO:9000"
+    echo "   PostgreSQL:5433, Redis:6380, Keycloak:8080, RustFS:9000"
     echo ""
     echo -e "${BOLD}Start Services:${NC}"
     echo "   ${CYAN}# Terminal 1 - Backend${NC}"

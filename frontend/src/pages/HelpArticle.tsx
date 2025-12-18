@@ -1541,7 +1541,7 @@ function SupabaseVercelMigrationArticle() {
             <h4 className="font-semibold text-surface-200 mb-2">Previous Architecture</h4>
             <ul className="text-surface-400 text-sm space-y-1">
               <li>• 6 NestJS microservices</li>
-              <li>• PostgreSQL + Redis + MinIO</li>
+              <li>• PostgreSQL + Redis + RustFS</li>
               <li>• Keycloak authentication</li>
               <li>• Docker Compose orchestration</li>
             </ul>
@@ -1565,7 +1565,7 @@ function SupabaseVercelMigrationArticle() {
             { phase: '1', title: 'Authentication Migration', desc: 'Replace Keycloak with Okta OIDC', time: '2-3 days' },
             { phase: '2', title: 'Database Migration', desc: 'Move PostgreSQL to Supabase', time: '1 day' },
             { phase: '3', title: 'API Migration', desc: 'Convert NestJS to Vercel functions', time: '5-7 days' },
-            { phase: '4', title: 'Storage Migration', desc: 'Move MinIO to Supabase Storage', time: '1-2 days' },
+            { phase: '4', title: 'Storage Migration', desc: 'Move RustFS to Supabase Storage', time: '1-2 days' },
             { phase: '5', title: 'Deployment', desc: 'Deploy to Vercel', time: '1 day' },
           ].map((item) => (
             <div key={item.phase} className="flex items-start gap-4 p-4 bg-surface-800/50 border border-surface-700 rounded-lg">

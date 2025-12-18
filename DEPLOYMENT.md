@@ -80,7 +80,7 @@ docker-compose exec controls npm run prisma:migrate
 ### Required Services
 1. **PostgreSQL** - Primary database
 2. **Redis** - Caching and sessions
-3. **MinIO/S3** - File storage
+3. **RustFS/S3** - File storage (S3-compatible)
 4. **Keycloak** - Authentication and SSO
 
 ### Application Services

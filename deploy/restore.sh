@@ -6,7 +6,7 @@
 #
 # This script restores a complete backup of the GigaChad GRC system including:
 # - PostgreSQL database
-# - MinIO/S3 object storage
+# - RustFS/S3 object storage (https://github.com/rustfs/rustfs)
 # - Configuration files
 # - Docker volumes
 #
@@ -304,9 +304,11 @@ restore_volumes() {
     set +a
 
     # List of volumes to restore
+    # Note: rustfs_data is the new volume name, minio_data is legacy
     local volumes=(
         "gigachad-grc_postgres_data"
         "gigachad-grc_redis_data"
+        "gigachad-grc_rustfs_data"
         "gigachad-grc_minio_data"
         "gigachad-grc_keycloak_data"
         "gigachad-grc_traefik_letsencrypt"
@@ -427,45 +429,52 @@ restore_database() {
     log_success "Database restoration completed"
 }
 
-# Restore MinIO data
-restore_minio() {
-    log_step "Restoring MinIO data..."
+# Restore RustFS/S3 object storage data
+restore_object_storage() {
+    log_step "Restoring RustFS/S3 object storage data..."
 
-    # Check if MinIO backup exists
+    # Check if backup exists (legacy name for compatibility)
     if [ ! -f "$RESTORE_DIR/minio_backup.tar.gz" ]; then
-        log_warning "MinIO backup not found, skipping"
+        log_warning "Object storage backup not found, skipping"
         return 0
     fi
 
-    # Start MinIO service
-    log_info "Starting MinIO service..."
-    docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d minio \
-        || error_exit "Failed to start MinIO service"
+    # Start RustFS service (try new name first, fall back to legacy)
+    log_info "Starting object storage service..."
+    if docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d rustfs 2>/dev/null; then
+        STORAGE_CONTAINER="grc-rustfs"
+        STORAGE_SERVICE="rustfs"
+    elif docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d minio 2>/dev/null; then
+        STORAGE_CONTAINER="grc-minio"
+        STORAGE_SERVICE="minio"
+    else
+        error_exit "Failed to start object storage service"
+    fi
 
-    # Wait for MinIO to be ready
-    log_info "Waiting for MinIO to be ready..."
+    # Wait for service to be ready
+    log_info "Waiting for object storage to be ready..."
     sleep 10
 
-    # Extract MinIO backup to temporary location
-    local minio_temp_dir="${RESTORE_DIR}/minio_temp"
-    mkdir -p "$minio_temp_dir"
+    # Extract backup to temporary location
+    local storage_temp_dir="${RESTORE_DIR}/storage_temp"
+    mkdir -p "$storage_temp_dir"
 
-    log_info "Extracting MinIO backup..."
-    tar -xzf "$RESTORE_DIR/minio_backup.tar.gz" -C "$minio_temp_dir" \
-        || error_exit "Failed to extract MinIO backup"
+    log_info "Extracting object storage backup..."
+    tar -xzf "$RESTORE_DIR/minio_backup.tar.gz" -C "$storage_temp_dir" \
+        || error_exit "Failed to extract object storage backup"
 
-    # Copy data to MinIO container
-    log_info "Copying data to MinIO container..."
-    docker cp "$minio_temp_dir/data/." grc-minio:/data/ \
-        || error_exit "Failed to copy MinIO data"
+    # Copy data to container
+    log_info "Copying data to $STORAGE_CONTAINER container..."
+    docker cp "$storage_temp_dir/data/." "$STORAGE_CONTAINER:/data/" \
+        || error_exit "Failed to copy object storage data"
 
-    # Restart MinIO to reload data
-    docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" restart minio
+    # Restart service to reload data
+    docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" restart "$STORAGE_SERVICE"
 
     # Cleanup
-    rm -rf "$minio_temp_dir"
+    rm -rf "$storage_temp_dir"
 
-    log_success "MinIO data restoration completed"
+    log_success "Object storage data restoration completed"
 }
 
 # Restore Redis data
@@ -574,7 +583,7 @@ main() {
     restore_configurations
     restore_volumes
     restore_database
-    restore_minio
+    restore_object_storage
     restore_redis
     start_services
     verify_restoration

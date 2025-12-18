@@ -114,7 +114,7 @@ npm run dev
 | Frontend | http://localhost:3000 | - |
 | Traefik Dashboard | http://localhost:8090 | - |
 | Keycloak Admin | http://localhost:8080 | admin / admin |
-| MinIO Console | http://localhost:9001 | minioadmin / minioadmin |
+| RustFS Console | http://localhost:9001 | rustfsadmin / rustfsadmin |
 | PostgreSQL | localhost:5433 | grc / grc_secret |
 | Redis | localhost:6380 | redis_secret |
 
@@ -219,7 +219,7 @@ gigachad-grc/
 
 ```bash
 # Start infrastructure only
-docker-compose up -d postgres redis keycloak minio traefik
+docker-compose up -d postgres redis keycloak rustfs traefik
 
 # Start services in watch mode (separate terminals)
 cd services/controls && npm run start:dev

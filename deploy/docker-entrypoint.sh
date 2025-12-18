@@ -203,7 +203,7 @@ check_production_config() {
         warnings=$((warnings + 1))
     fi
     
-    if [ "${MINIO_ROOT_PASSWORD:-}" = "minioadmin" ]; then
+    if [ "${MINIO_ROOT_PASSWORD:-}" = "minioadmin" ] || [ "${MINIO_ROOT_PASSWORD:-}" = "rustfsadmin" ]; then
         log_warn "⚠️  MINIO_ROOT_PASSWORD is using default value!"
         warnings=$((warnings + 1))
     fi

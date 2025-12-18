@@ -165,7 +165,7 @@ Click any evidence to see:
 
 Evidence can be stored in:
 - **Local Storage**: Default, files on server
-- **MinIO/S3**: Object storage for scalability
+- **RustFS/S3**: Object storage for scalability
 - **Azure Blob**: Microsoft cloud storage
 
 Contact your administrator to configure storage.

@@ -19,7 +19,7 @@ The monitoring stack provides real-time visibility into the health and performan
 - Controls Service (port 3001)
 - Audit Service (port 3007)
 - Keycloak (port 8080)
-- MinIO (port 9000)
+- RustFS (port 9000)
 - Traefik (port 8082)
 
 ### Grafana

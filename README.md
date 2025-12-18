@@ -166,7 +166,7 @@ Framework readiness assessment and gap analysis for major compliance standards.
 Centralized repository for all compliance evidence with intelligent organization.
 
 **Features:**
-- Multi-backend storage (Local, MinIO/S3, Azure Blob)
+- Multi-backend storage (Local, RustFS/S3, Azure Blob)
 - Document versioning and history
 - Evidence types (Policy, Procedure, Screenshot, Report, Log, Certificate)
 - Control linking with many-to-many relationships
@@ -745,9 +745,9 @@ The main dashboard provides an executive overview of your entire GRC program:
 │                          Shared Library                                │
 │          (Prisma Schema, Types, Auth, Storage, Events)                 │
 ├──────────┬──────────┬──────────┬──────────────────────────────────────┤
-│PostgreSQL│  Redis   │ Keycloak │              MinIO                   │
+│PostgreSQL│  Redis   │ Keycloak │              RustFS                  │
 │  :5433   │  :6380   │  :8080   │         :9000 / :9001                │
-│(Database)│ (Cache)  │  (Auth)  │        (Object Storage)              │
+│(Database)│ (Cache)  │  (Auth)  │    (S3-Compatible Storage)           │
 └──────────┴──────────┴──────────┴──────────────────────────────────────┘
 
 Frontend (React + Vite)
@@ -766,7 +766,7 @@ Infrastructure Layer:
   - PostgreSQL (Single database, multi-tenant schema)
   - Redis (Caching + Session Management)
   - Keycloak (SSO + RBAC)
-  - MinIO (S3-compatible object storage)
+  - RustFS (S3-compatible object storage - https://github.com/rustfs/rustfs)
 ```
 
 ## Tech Stack
@@ -777,7 +777,7 @@ Infrastructure Layer:
 - **Authentication**: Keycloak (SSO, RBAC)
 - **API Gateway**: Traefik
 - **Cache/Events**: Redis
-- **Storage**: MinIO (S3-compatible)
+- **Storage**: RustFS (S3-compatible, Apache 2.0 - https://github.com/rustfs/rustfs)
 - **Containers**: Docker with Docker Compose
 
 ## Quick Start
@@ -797,7 +797,7 @@ cd gigachad-grc
 
 This single command:
 - Generates secure secrets and creates `.env`
-- Starts all infrastructure (PostgreSQL, Redis, Keycloak, MinIO)
+- Starts all infrastructure (PostgreSQL, Redis, Keycloak, RustFS)
 - Builds and starts all backend services
 - Starts the frontend and opens your browser
 
@@ -823,7 +823,7 @@ If you prefer manual control:
 cp env.example .env
 
 # 2. Start infrastructure
-docker compose up -d postgres redis keycloak minio
+docker compose up -d postgres redis keycloak rustfs
 
 # 3. Start services
 docker compose up -d
@@ -837,7 +837,7 @@ open http://localhost:3000
 - **Frontend**: http://localhost:3000 (or :5173 in dev)
 - **Keycloak Admin**: http://localhost:8080 (admin/admin)
 - **API Docs**: http://localhost:3001/api/docs
-- **MinIO Console**: http://localhost:9001
+- **RustFS Console**: http://localhost:9001 (rustfsadmin/rustfsadmin)
 
 ## Production Readiness & Resilience
 
@@ -888,7 +888,7 @@ All critical data is stored in Docker named volumes that survive container resta
 | Data Type | Volume | Survives Crash |
 |-----------|--------|----------------|
 | Database | `postgres_data` | ✅ Yes |
-| Evidence Files | `minio_data` | ✅ Yes |
+| Evidence Files | `rustfs_data` | ✅ Yes |
 | Cache/Sessions | `redis_data` | ✅ Yes |
 | Metrics | `prometheus_data` | ✅ Yes |
 
@@ -1023,8 +1023,8 @@ Each microservice runs on its own port with Swagger API documentation:
 | **Redis** | 6380 | N/A | Cache & sessions |
 | **Keycloak** | 8080 | http://localhost:8080 | Auth & SSO (admin/admin) |
 | **Traefik** | 80/443 | http://localhost:8090 | API Gateway dashboard |
-| **MinIO API** | 9000 | N/A | Object storage API |
-| **MinIO Console** | 9001 | http://localhost:9001 | Storage admin UI |
+| **RustFS API** | 9000 | N/A | S3-compatible object storage API |
+| **RustFS Console** | 9001 | http://localhost:9001 | Storage admin UI (rustfsadmin/rustfsadmin) |
 
 ## Configuration
 
@@ -1038,9 +1038,9 @@ Each microservice runs on its own port with Swagger API documentation:
 | `REDIS_PASSWORD` | Redis password | redis_secret |
 | `KEYCLOAK_ADMIN` | Keycloak admin user | admin |
 | `KEYCLOAK_ADMIN_PASSWORD` | Keycloak admin password | admin |
-| `MINIO_ROOT_USER` | MinIO root user | minioadmin |
-| `MINIO_ROOT_PASSWORD` | MinIO root password | minioadminpassword |
-| `STORAGE_TYPE` | Storage backend (local/minio) | minio |
+| `MINIO_ROOT_USER` | RustFS/S3 root user | rustfsadmin |
+| `MINIO_ROOT_PASSWORD` | RustFS/S3 root password | (secure password) |
+| `STORAGE_TYPE` | Storage backend (local/s3/minio) | s3 |
 
 ### Storage Configuration
 
@@ -1052,14 +1052,16 @@ STORAGE_TYPE=local
 LOCAL_STORAGE_PATH=./storage
 ```
 
-**MinIO/S3:**
+**RustFS/S3 (Recommended):**
 ```env
-STORAGE_TYPE=minio
-MINIO_ENDPOINT=minio
-MINIO_PORT=9000
-MINIO_ACCESS_KEY=minioadmin
-MINIO_SECRET_KEY=minioadminpassword
-MINIO_BUCKET=grc-evidence
+# RustFS is a high-performance, Apache 2.0 licensed S3-compatible storage
+# https://github.com/rustfs/rustfs
+STORAGE_TYPE=s3
+S3_ENDPOINT=rustfs
+S3_PORT=9000
+S3_ACCESS_KEY=rustfsadmin
+S3_SECRET_KEY=your_secure_password
+S3_BUCKET=grc-evidence
 ```
 
 ## Module Extraction

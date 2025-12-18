@@ -93,8 +93,8 @@ restart: ## Restart containers (use: make restart s=controls)
 		docker compose restart; \
 	fi
 
-infra: ## Start infrastructure only (postgres, redis, keycloak, minio)
-	docker compose up -d postgres redis keycloak minio
+infra: ## Start infrastructure only (postgres, redis, keycloak, rustfs)
+	docker compose up -d postgres redis keycloak rustfs
 
 services: ## Start application services only (requires infra running)
 	docker compose up -d controls frameworks policies tprm trust audit

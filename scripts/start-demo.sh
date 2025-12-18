@@ -18,7 +18,7 @@
 # WHAT THIS SCRIPT DOES:
 #   1. Verifies Docker is running
 #   2. Creates .env file from template if missing
-#   3. Starts infrastructure (PostgreSQL, Redis, Keycloak, MinIO)
+#   3. Starts infrastructure (PostgreSQL, Redis, Keycloak, RustFS)
 #   4. Waits for database to be ready
 #   5. Starts all backend API services (Controls, Frameworks, Policies, etc.)
 #   6. Installs frontend dependencies if needed
@@ -156,9 +156,9 @@ echo -e "${GREEN}   ✓ Dev Auth mode enabled${NC}"
 
 echo ""
 echo -e "${YELLOW}[3/7] Starting infrastructure services...${NC}"
-echo "   Starting PostgreSQL, Redis, Keycloak, MinIO..."
+echo "   Starting PostgreSQL, Redis, Keycloak, RustFS..."
 
-docker compose up -d postgres redis keycloak minio 2>/dev/null || docker-compose up -d postgres redis keycloak minio
+docker compose up -d postgres redis keycloak rustfs 2>/dev/null || docker-compose up -d postgres redis keycloak rustfs
 
 echo -e "${GREEN}   ✓ Infrastructure containers started${NC}"
 

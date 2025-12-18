@@ -60,7 +60,7 @@ docker compose -f docker-compose.prod.yml exec controls npm run migrate
 # Visit: https://auth.your-domain.com
 # Login with KEYCLOAK_ADMIN credentials
 
-# Configure MinIO
+# Configure RustFS
 # Visit: https://console.storage.your-domain.com
 # Login with MINIO_ROOT_USER credentials
 ```
@@ -247,7 +247,7 @@ find /var/log/ -name "grc-*.log" -mtime +30 -delete
 
 - **Application**: https://your-domain.com
 - **Keycloak**: https://auth.your-domain.com
-- **MinIO Console**: https://console.storage.your-domain.com
+- **RustFS Console**: https://console.storage.your-domain.com
 - **Health Check**: https://your-domain.com/api/health
 
 ## Useful Commands

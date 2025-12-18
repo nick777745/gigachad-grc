@@ -32,7 +32,7 @@ GigaChad GRC is a comprehensive Governance, Risk, and Compliance (GRC) platform 
 | **Backend Services** | NestJS, Prisma ORM |
 | **Database** | PostgreSQL 16 |
 | **Cache** | Redis 7 |
-| **Object Storage** | MinIO (S3-compatible) |
+| **Object Storage** | RustFS (S3-compatible, Apache 2.0) |
 | **Authentication** | Keycloak 25 (OAuth 2.0 / OIDC) |
 | **Container Orchestration** | Docker Compose / Kubernetes |
 
@@ -337,7 +337,10 @@ Response format:
 - Rate limit tracking
 - Real-time pub/sub
 
-### MinIO Object Storage
+### RustFS Object Storage
+
+RustFS is a high-performance, S3-compatible object storage system.
+See: https://github.com/rustfs/rustfs
 
 - **Version**: Latest
 - **API Port**: 9000
@@ -395,7 +398,7 @@ networks:
 
 | Zone | Network | Purpose | Components |
 |------|---------|---------|------------|
-| DMZ | grc-dmz | External-facing | Traefik, Frontend, Keycloak, MinIO |
+| DMZ | grc-dmz | External-facing | Traefik, Frontend, Keycloak, RustFS |
 | Internal | grc-network | Backend services | All microservices, PostgreSQL, Redis |
 
 ---
@@ -428,7 +431,7 @@ networks:
 │ - CORS configuration                                        │
 ├─────────────────────────────────────────────────────────────┤
 │ Layer 5: Data Security                                      │
-│ - Encryption at rest (PostgreSQL, MinIO)                   │
+│ - Encryption at rest (PostgreSQL, RustFS)                  │
 │ - Encryption in transit (TLS everywhere)                   │
 │ - Soft delete (audit trail)                                │
 │ - Field-level encryption (sensitive data)                  │
@@ -488,7 +491,7 @@ tmpfs:
    │
    ├─► Query PostgreSQL
    │
-   └─► Access MinIO (if files)
+   └─► Access RustFS (if files)
    │
    ▼
 7. Response with security headers

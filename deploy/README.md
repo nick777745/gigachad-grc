@@ -132,7 +132,7 @@ openssl rand -hex 32 > /tmp/encryption_key
 openssl rand -base64 32 > /tmp/postgres_password
 openssl rand -base64 32 > /tmp/redis_password
 openssl rand -base64 32 > /tmp/keycloak_password
-openssl rand -base64 20 > /tmp/minio_password
+openssl rand -base64 20 > /tmp/rustfs_password
 
 # Edit .env.prod with your actual values
 nano .env.prod
@@ -163,8 +163,8 @@ REDIS_PASSWORD=$(cat /tmp/redis_password)
 # Keycloak admin password (use generated value)
 KEYCLOAK_ADMIN_PASSWORD=$(cat /tmp/keycloak_password)
 
-# MinIO credentials (use generated value)
-MINIO_ROOT_PASSWORD=$(cat /tmp/minio_password)
+# RustFS/S3 credentials (use generated value)
+MINIO_ROOT_PASSWORD=$(cat /tmp/rustfs_password)
 
 # JWT & Session secrets (use generated values)
 JWT_SECRET=$(cat /tmp/jwt_secret)
@@ -281,11 +281,14 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec controls npm
 
 5. Set up user federation (LDAP/Active Directory) if needed
 
-### Configure MinIO
+### Configure RustFS Object Storage
 
-1. Access MinIO console:
+RustFS is a high-performance, S3-compatible object storage system.
+See: https://github.com/rustfs/rustfs
+
+1. Access RustFS console:
    - URL: `https://console.storage.your-domain.com`
-   - Username: Value from `MINIO_ROOT_USER`
+   - Username: Value from `MINIO_ROOT_USER` (default: rustfsadmin)
    - Password: Value from `MINIO_ROOT_PASSWORD`
 
 2. Create buckets:
@@ -324,7 +327,7 @@ cd /opt/gigachad-grc/deploy
 
 Backup includes:
 - PostgreSQL database dump
-- MinIO/S3 files
+- RustFS/S3 object storage files
 - Configuration files
 - Docker volumes
 

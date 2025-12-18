@@ -22,7 +22,7 @@ This guide covers migrating GigaChad GRC from the Docker-based microservices arc
 - 6 NestJS microservices (controls, frameworks, policies, tprm, trust, audit)
 - PostgreSQL database
 - Redis for caching
-- MinIO for file storage
+- RustFS for file storage (S3-compatible)
 - Keycloak for authentication
 - Traefik for API gateway
 - Docker Compose orchestration
@@ -39,7 +39,7 @@ This guide covers migrating GigaChad GRC from the Docker-based microservices arc
 |-----------|---------------------|-------------------|
 | Compute | $50-200/mo (cloud VMs) | $20/mo (Vercel Pro) |
 | Database | Included in VM | $25/mo (Supabase Pro) |
-| Storage | Included (MinIO) | Included (Supabase) |
+| Storage | Included (RustFS) | Included (Supabase) |
 | Auth | Included (Keycloak) | $0 (Okta existing) |
 | **Total** | **$50-200/mo + maintenance** | **~$45/mo** |
 
@@ -327,14 +327,17 @@ npx prisma studio
 
 ## Storage Migration
 
-### 1. Export Files from MinIO
+### 1. Export Files from RustFS
 
-If you have existing files in MinIO:
+If you have existing files in RustFS:
 
 ```bash
-# Using MinIO client
-mc cp --recursive minio/evidence ./evidence-backup/
-mc cp --recursive minio/policies ./policies-backup/
+# Using docker cp or S3 tools
+docker cp grc-rustfs:/data/evidence ./evidence-backup/
+docker cp grc-rustfs:/data/policies ./policies-backup/
+
+# Or with AWS CLI
+aws --endpoint-url http://localhost:9000 s3 sync s3://evidence ./evidence-backup/
 ```
 
 ### 2. Upload to Supabase Storage

@@ -72,7 +72,7 @@ make help    # See all commands
 Perfect for exploring the platform:
 
 1. ✅ Creates `.env` with secure secrets
-2. ✅ Starts PostgreSQL, Redis, Keycloak, MinIO
+2. ✅ Starts PostgreSQL, Redis, Keycloak, RustFS
 3. ✅ Starts all 6 backend services
 4. ✅ Starts the frontend
 5. ✅ Opens your browser
@@ -86,7 +86,7 @@ For contributors and developers:
 1. ✅ Creates `.env` with secure secrets
 2. ✅ Installs all npm dependencies (8 directories)
 3. ✅ Generates Prisma clients
-4. ✅ Starts infrastructure (PostgreSQL, Redis, Keycloak, MinIO)
+4. ✅ Starts infrastructure (PostgreSQL, Redis, Keycloak, RustFS)
 
 Then start services manually:
 
@@ -115,7 +115,7 @@ Everything containerized:
 | **Frontend** | http://localhost:3000 | Click "Dev Login" |
 | **API Docs** | http://localhost:3001/api/docs | - |
 | **Keycloak Admin** | http://localhost:8080 | admin / admin |
-| **MinIO Console** | http://localhost:9001 | minioadmin / (see .env) |
+| **RustFS Console** | http://localhost:9001 | rustfsadmin / (see .env) |
 | **Grafana** | http://localhost:3003 | admin / admin |
 
 ---

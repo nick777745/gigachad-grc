@@ -9,7 +9,7 @@
 5. [Database Configuration](#database-configuration)
 6. [Redis Configuration](#redis-configuration)
 7. [Keycloak Configuration](#keycloak-configuration)
-8. [MinIO Configuration](#minio-configuration)
+8. [RustFS Configuration](#rustfs-configuration)
 9. [Security Configuration](#security-configuration)
 10. [Monitoring Configuration](#monitoring-configuration)
 
@@ -116,14 +116,17 @@ redis://:PASSWORD@HOST:PORT
 | `KC_DB_POOL_MAX_SIZE` | No | `20` | Maximum DB pool size |
 | `KC_LOG_LEVEL` | No | `info` | Keycloak log level |
 
-#### Object Storage (MinIO)
+#### Object Storage (RustFS/S3-Compatible)
+
+RustFS is a high-performance, S3-compatible object storage.
+See: https://github.com/rustfs/rustfs
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `MINIO_ROOT_USER` | Yes | `minioadmin` | MinIO root username |
-| `MINIO_ROOT_PASSWORD` | Yes | - | MinIO root password |
+| `MINIO_ROOT_USER` | Yes | `rustfsadmin` | RustFS/S3 root username |
+| `MINIO_ROOT_PASSWORD` | Yes | - | RustFS/S3 root password |
 | `MINIO_BROWSER` | No | `on` | Enable web console (`on`/`off`) |
-| `MINIO_DOMAIN` | No | - | MinIO domain (e.g., `storage.grc.example.com`) |
+| `MINIO_DOMAIN` | No | - | RustFS domain (e.g., `storage.grc.example.com`) |
 
 #### Security
 
@@ -235,7 +238,7 @@ environment:
   PORT: 3001
   DATABASE_URL: postgresql://...
   REDIS_URL: redis://...
-  MINIO_ENDPOINT: minio
+  MINIO_ENDPOINT: rustfs
   MINIO_PORT: 9000
   MINIO_USE_SSL: false
   MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
@@ -258,7 +261,7 @@ Each service accepts:
 | `PORT` | Service port |
 | `DATABASE_URL` | PostgreSQL connection string |
 | `REDIS_URL` | Redis connection string |
-| `MINIO_*` | MinIO configuration |
+| `MINIO_*` / `S3_*` | RustFS/S3 storage configuration |
 | `KEYCLOAK_*` | Keycloak configuration |
 | `JWT_SECRET` | JWT signing secret |
 | `LOG_LEVEL` | Logging level |
@@ -548,7 +551,7 @@ docker exec grc-keycloak /opt/keycloak/bin/kc.sh export \
 
 ---
 
-## MinIO Configuration
+## RustFS Configuration
 
 ### Bucket Setup
 

@@ -412,7 +412,7 @@ function OrganizationSettings() {
             <li>Recent audit log entries for traceability</li>
           </ul>
           <p className="text-xs text-surface-500 pt-1">
-            Evidence files themselves remain in your configured object storage (e.g., MinIO/S3). Those can be exported
+            Evidence files themselves remain in your configured object storage (e.g., RustFS/S3). Those can be exported
             separately at the storage layer if you need a full archive.
           </p>
         </div>

@@ -154,7 +154,7 @@ Production-hardened Docker Compose for simple, single-server deployments with en
 #### Backup & Recovery
 - `deploy/backup.sh` (492 lines, executable) - Automated backup script
   - PostgreSQL database dumps
-  - MinIO/S3 file backup
+  - RustFS/S3 file backup
   - Redis data backup
   - Configuration backup
   - 30-day retention with rotation

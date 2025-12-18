@@ -64,11 +64,13 @@ scrape_configs:
   #   static_configs:
   #     - targets: ['redis-exporter:9121']
 
-  # MinIO Metrics
-  - job_name: 'minio'
+  # RustFS Object Storage Metrics
+  # RustFS is an S3-compatible, high-performance object storage
+  # https://github.com/rustfs/rustfs
+  - job_name: 'rustfs'
     static_configs:
-      - targets: ['minio:9000']
-    metrics_path: /minio/v2/metrics/cluster
+      - targets: ['rustfs:9000']
+    metrics_path: /metrics
     scrape_interval: 60s
 
   # Traefik Metrics

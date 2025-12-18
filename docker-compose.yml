@@ -29,7 +29,7 @@ services:
   # Database - PostgreSQL (Docker Hardened Image)
   # ===========================================
   postgres:
-    image: dhi.io/postgres:16-alpine3.21
+    image: postgres:16-alpine
     container_name: grc-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-grc}
@@ -55,7 +55,7 @@ services:
   # Cache & Message Queue - Redis (Docker Hardened Image)
   # ===========================================
   redis:
-    image: dhi.io/redis:7-alpine3.21
+    image: redis:7-alpine
     container_name: grc-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_secret}
     ports:
@@ -109,30 +109,33 @@ services:
       - no-new-privileges:true
 
   # ===========================================
-  # Object Storage - MinIO (Official MinIO Image)
+  # Object Storage - RustFS (S3-Compatible, Apache 2.0)
+  # High-performance Rust-based object storage
+  # https://github.com/rustfs/rustfs
   # ===========================================
-  minio:
-    image: minio/minio:latest
-    container_name: grc-minio
-    command: server /data --console-address ":9001"
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: grc-rustfs
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      RUSTFS_ROOT_USER: ${MINIO_ROOT_USER:-rustfsadmin}
+      RUSTFS_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
     ports:
-      - "9000:9000"   # API
+      - "9000:9000"   # S3 API
       - "9001:9001"   # Console
     volumes:
-      - minio_data:/data
+      - rustfs_data:/data
+      - rustfs_logs:/logs
     networks:
       - grc-network
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9001/rustfs/console/index.html || exit 1"]
       interval: 30s
       timeout: 20s
       retries: 3
+      start_period: 10s
 
   # ===========================================
   # Controls Service - Security Controls Management
@@ -147,11 +150,17 @@ services:
       PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER:-grc}:${POSTGRES_PASSWORD:-grc_secret}@postgres:5432/${POSTGRES_DB:-gigachad_grc}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: ${MINIO_USE_SSL:-false}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
+      # Legacy MinIO env vars (for backwards compatibility)
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-grc}
       # Security secrets
@@ -173,7 +182,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -199,11 +208,16 @@ services:
       PORT: 3002
       DATABASE_URL: postgresql://${POSTGRES_USER:-grc}:${POSTGRES_PASSWORD:-grc_secret}@postgres:5432/${POSTGRES_DB:-gigachad_grc}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-grc}
     ports:
@@ -215,7 +229,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -241,11 +255,16 @@ services:
       PORT: 3004
       DATABASE_URL: postgresql://${POSTGRES_USER:-grc}:${POSTGRES_PASSWORD:-grc_secret}@postgres:5432/${POSTGRES_DB:-gigachad_grc}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-grc}
     ports:
@@ -257,7 +276,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -282,11 +301,16 @@ services:
       PORT: 3005
       DATABASE_URL: postgresql://${POSTGRES_USER:-grc}:${POSTGRES_PASSWORD:-grc_secret}@postgres:5432/${POSTGRES_DB:-gigachad_grc}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-grc}
     ports:
@@ -298,7 +322,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -326,11 +350,16 @@ services:
       PORT: 3006
       DATABASE_URL: postgresql://${POSTGRES_USER:-grc}:${POSTGRES_PASSWORD:-grc_secret}@postgres:5432/${POSTGRES_DB:-gigachad_grc}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-grc}
     ports:
@@ -342,7 +371,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -369,11 +398,16 @@ services:
       PORT: 3007
       DATABASE_URL: postgresql://${POSTGRES_USER:-grc}:${POSTGRES_PASSWORD:-grc_secret}@postgres:5432/${POSTGRES_DB:-gigachad_grc}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@redis:6379
-      MINIO_ENDPOINT: minio
+      S3_ENDPOINT: rustfs
+      S3_PORT: 9000
+      S3_USE_SSL: false
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
+      MINIO_ENDPOINT: rustfs
       MINIO_PORT: 9000
       MINIO_USE_SSL: false
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-rustfsadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rustfsadmin}
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-grc}
     ports:
@@ -385,7 +419,7 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
-      minio:
+      rustfs:
         condition: service_healthy
     networks:
       - grc-network
@@ -472,6 +506,7 @@ networks:
 volumes:
   postgres_data:
   redis_data:
-  minio_data:
+  rustfs_data:
+  rustfs_logs:
   prometheus_data:
   grafana_data:

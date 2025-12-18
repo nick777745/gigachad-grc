@@ -84,7 +84,7 @@ export interface StorageConfig {
   localPath?: string;
   localBaseUrl?: string;
   
-  // S3/MinIO options
+  // S3/RustFS options (S3-compatible)
   endpoint?: string;
   port?: number;
   useSSL?: boolean;

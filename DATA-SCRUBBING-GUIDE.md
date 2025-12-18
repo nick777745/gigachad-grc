@@ -10,7 +10,7 @@ bash scripts/data-scrub.sh
 
 # Or manually:
 docker-compose down
-docker volume rm gigachad-grc_postgres_data gigachad-grc_redis_data gigachad-grc_minio_data
+docker volume rm gigachad-grc_postgres_data gigachad-grc_redis_data gigachad-grc_rustfs_data
 rm -rf storage/
 ```
 
@@ -27,7 +27,7 @@ rm -rf storage/
 - ✅ All user activities and audit logs
 - ✅ Keycloak user accounts and sessions
 
-### Object Storage (MinIO)
+### Object Storage (RustFS)
 - ✅ All uploaded evidence files
 - ✅ All policy documents
 - ✅ All assessment documentation
@@ -52,7 +52,7 @@ These credentials are included for development ONLY and are visible in the code:
 | **PostgreSQL** | `grc` | `grc_secret` | docker-compose.yml |
 | **Redis** | N/A | `redis_secret` | docker-compose.yml |
 | **Keycloak Admin** | `admin` | `admin` | docker-compose.yml |
-| **MinIO** | `minioadmin` | `minioadminpassword` | docker-compose.yml |
+| **RustFS** | `rustfsadmin` | `rustfsadminpassword` | docker-compose.yml |
 
 ### Where Credentials Are Stored
 
@@ -189,7 +189,7 @@ Set up credential rotation schedule:
 - PostgreSQL: Every 90 days
 - Redis: Every 90 days
 - Keycloak: Every 90 days
-- MinIO: Every 90 days
+- RustFS: Every 90 days
 - API Keys: Every 30 days
 
 ## API Keys & Integration Credentials
@@ -277,8 +277,8 @@ If you want to backup data before scrubbing:
 # Backup database
 docker-compose exec postgres pg_dump -U grc gigachad_grc > backup_$(date +%Y%m%d).sql
 
-# Backup MinIO (evidence files)
-docker-compose exec minio mc mirror /data/grc-evidence ./minio-backup/
+# Backup RustFS (evidence files)
+docker cp grc-rustfs:/data/grc-evidence ./rustfs-backup/
 
 # Backup Redis (cache - usually not needed)
 docker-compose exec redis redis-cli --rdb /data/dump.rdb
@@ -291,8 +291,8 @@ docker cp grc-redis:/data/dump.rdb ./redis-backup.rdb
 # Restore database
 cat backup_20240101.sql | docker-compose exec -T postgres psql -U grc gigachad_grc
 
-# Restore MinIO
-docker-compose exec minio mc mirror ./minio-backup/ /data/grc-evidence/
+# Restore RustFS
+docker cp ./rustfs-backup/grc-evidence/. grc-rustfs:/data/grc-evidence/
 ```
 
 ## Support

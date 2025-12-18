@@ -6,7 +6,7 @@ This guide explains how to configure SSL/TLS for all GigaChad GRC services in pr
 
 In production, all connections should be encrypted:
 - **Database connections** (PostgreSQL)
-- **Object storage connections** (MinIO/S3)
+- **Object storage connections** (RustFS/S3)
 - **Redis connections** (Cache/Queue)
 - **Frontend** (HTTPS via Traefik)
 - **API endpoints** (HTTPS via Traefik)
@@ -50,7 +50,7 @@ The Prisma client automatically uses SSL settings from DATABASE_URL. No addition
 
 ## Object Storage SSL Configuration
 
-### MinIO with SSL
+### RustFS with SSL
 
 1. Enable SSL in `.env.prod`:
 
@@ -62,14 +62,14 @@ MINIO_USE_SSL=true
 
 ```yaml
 # docker-compose.prod.yml
-minio:
+rustfs:
   volumes:
-    - ./certs/minio:/root/.minio/certs
+    - ./certs/rustfs:/root/.rustfs/certs
 ```
 
 3. Place certificates:
 ```
-certs/minio/
+certs/rustfs/
 ├── public.crt    # Server certificate
 ├── private.key   # Private key
 └── CAs/          # CA certificates (optional)
@@ -173,11 +173,11 @@ openssl s_client -connect yourdomain.com:443 -servername yourdomain.com
 curl -vvv https://yourdomain.com 2>&1 | grep -A 5 "SSL connection"
 ```
 
-### Check MinIO SSL
+### Check RustFS SSL
 
 ```bash
-# Test MinIO endpoint
-curl -vvv https://storage.yourdomain.com/minio/health/live
+# Test RustFS endpoint
+curl -vvv https://storage.yourdomain.com/health/live
 ```
 
 ## Production Checklist
@@ -215,7 +215,7 @@ Your client is trying to connect without SSL. Ensure:
 ## References
 
 - [PostgreSQL SSL Support](https://www.postgresql.org/docs/current/libpq-ssl.html)
-- [MinIO TLS Configuration](https://min.io/docs/minio/linux/operations/network-encryption.html)
+- [RustFS GitHub](https://github.com/rustfs/rustfs) - S3-compatible storage
 - [Redis TLS Support](https://redis.io/docs/management/security/encryption/)
 - [Traefik HTTPS & TLS](https://doc.traefik.io/traefik/https/overview/)
 
