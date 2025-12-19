@@ -22,8 +22,6 @@ services:
     networks:
       - grc-network
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Database - PostgreSQL (Docker Hardened Image)
@@ -43,8 +41,6 @@ services:
     networks:
       - grc-network
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-grc} -d ${POSTGRES_DB:-gigachad_grc}"]
       interval: 10s
@@ -65,8 +61,6 @@ services:
     networks:
       - grc-network
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_secret}", "ping"]
       interval: 10s
@@ -105,8 +99,6 @@ services:
       - "traefik.http.routers.keycloak.rule=Host(`auth.localhost`)"
       - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Object Storage - RustFS (S3-Compatible, Apache 2.0)
@@ -128,8 +120,6 @@ services:
     networks:
       - grc-network
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://localhost:9001/rustfs/console/index.html || exit 1"]
       interval: 30s
@@ -192,8 +182,6 @@ services:
       - "traefik.http.routers.controls-evidence.rule=PathPrefix(`/api/evidence`)"
       - "traefik.http.services.controls.loadbalancer.server.port=3001"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Frameworks Service - Compliance Frameworks & Risk Management
@@ -239,8 +227,6 @@ services:
       - "traefik.http.routers.frameworks-risks.rule=PathPrefix(`/api/risks`)"
       - "traefik.http.services.frameworks.loadbalancer.server.port=3002"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Policies Service - Policy Center
@@ -285,8 +271,6 @@ services:
       - "traefik.http.routers.policies.rule=PathPrefix(`/api/policies`)"
       - "traefik.http.services.policies.loadbalancer.server.port=3004"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # TPRM Service - Third Party Risk Management
@@ -334,8 +318,6 @@ services:
       - "traefik.http.routers.tprm-config.rule=PathPrefix(`/api/tprm-config`)"
       - "traefik.http.services.tprm.loadbalancer.server.port=3005"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Trust Service - Questionnaires & Knowledge Base
@@ -382,8 +364,6 @@ services:
       - "traefik.http.routers.trust-center.rule=PathPrefix(`/api/trust-center`)"
       - "traefik.http.services.trust.loadbalancer.server.port=3006"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Audit Service - Internal & External Audits
@@ -439,8 +419,6 @@ services:
       - "traefik.http.routers.audit-ai.rule=PathPrefix(`/api/audit/audit-ai`)"
       - "traefik.http.services.audit.loadbalancer.server.port=3007"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Frontend - React SPA with Nginx
@@ -465,8 +443,6 @@ services:
       - "traefik.http.routers.frontend.priority=1"
       - "traefik.http.services.frontend.loadbalancer.server.port=80"
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
 
   # ===========================================
   # Monitoring Stack
@@ -494,8 +470,6 @@ services:
       - "traefik.http.routers.prometheus.rule=Host(`prometheus.localhost`)"
       - "traefik.http.routers.prometheus.entrypoints=web"
       - "traefik.http.services.prometheus.loadbalancer.server.port=9090"
-    security_opt:
-      - no-new-privileges:true
 
   grafana:
     image: grafana/grafana:10.2.0
@@ -522,8 +496,6 @@ services:
       - "traefik.http.routers.grafana.rule=Host(`grafana.localhost`)"
       - "traefik.http.routers.grafana.entrypoints=web"
       - "traefik.http.services.grafana.loadbalancer.server.port=3000"
-    security_opt:
-      - no-new-privileges:true
 
 networks:
   grc-network:

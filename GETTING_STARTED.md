@@ -212,6 +212,48 @@ docker compose down -v
 2. Enable integration with your WSL distro
 3. Run commands from within WSL for better performance
 
+### Linux Server: "operation not permitted" errors
+
+**Symptom:** Containers show `exec /usr/local/bin/docker-entrypoint.sh: operation not permitted`
+
+This happens on Linux servers with AppArmor or SELinux enabled.
+
+**Solution 1: Disable AppArmor for Docker (Ubuntu/Debian)**
+```bash
+# Stop AppArmor
+sudo systemctl stop apparmor
+sudo systemctl disable apparmor
+
+# Restart Docker
+sudo systemctl restart docker
+
+# Try again
+./start.sh
+```
+
+**Solution 2: Disable SELinux for Docker (RHEL/CentOS/Fedora)**
+```bash
+# Temporarily disable SELinux
+sudo setenforce 0
+
+# Or permanently (edit /etc/selinux/config and set SELINUX=permissive)
+sudo sed -i 's/SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config
+
+# Restart Docker
+sudo systemctl restart docker
+
+# Try again
+./start.sh
+```
+
+**Solution 3: Run with elevated privileges (not recommended for production)**
+```bash
+# Add :z flag to volumes for SELinux
+# Or run containers with --privileged flag
+docker compose down -v
+docker compose up -d --force-recreate
+```
+
 ### How to completely reset
 
 If something is really broken, start fresh:
